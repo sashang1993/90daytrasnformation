@@ -576,10 +576,10 @@ function rToday(){
     </button>`).join('');
 
   const doneBtn=done
-    ?`<button data-a="markdone" style="width:100%;padding:15px;border-radius:12px;border:1px solid var(--green-border);background:var(--green-bg);color:var(--green);font-family:var(--cond);font-weight:900;font-size:20px;letter-spacing:1px;cursor:pointer">✅ WORKOUT COMPLETE</button>`
-    :all
-    ?`<button data-a="markdone" class="btn-main" style="background:var(--phase);color:#000">MARK AS COMPLETE →</button>`
-    :`<button data-a="markdone" class="btn-ghost">COMPLETE ${dc} / ${w.ss.length} SUPERSETS FIRST</button>`;
+    ?`<button data-a="markdone" style="width:100%;padding:15px;border-radius:12px;border:1px solid var(--green-border);background:var(--green-bg);color:var(--green);font-family:var(--cond);font-weight:900;font-size:20px;letter-spacing:1px;cursor:pointer">✅ WORKOUT COMPLETE — TAP TO UNDO</button>`
+    :`<button data-a="markdone" class="btn-main" style="background:var(--phase);color:#000">
+        ${dc===w.ss.length?'MARK AS COMPLETE →':`MARK COMPLETE · ${dc}/${w.ss.length} SUPERSETS DONE`}
+      </button>`;
 
   return`<div style="padding:16px 16px 100px">
     <!-- HERO -->
