@@ -1,0 +1,16 @@
+{
+  "name": "90-Day Transformation Tracker",
+  "short_name": "Transform90",
+  "description": "Track your 90-day body transformation — workouts, progress, and nutrition.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070707",
+  "theme_color": "#070707",
+  "categories": ["fitness", "health", "sports"],
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

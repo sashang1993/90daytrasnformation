@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Transform90"/>
+<meta name="theme-color" content="#070707"/>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="apple-touch-icon" href="./icon.svg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap"/>
+<title>Transform90</title>
+<style>
+:root{
+  --bg:#070707; --bg2:#0e0e0e; --bg3:#161616; --bg4:#1e1e1e;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --txt:#f0f0f0; --txt2:#999; --txt3:#555; --txt4:#333;
+  --green:#22c55e; --green-bg:rgba(34,197,94,0.08); --green-border:rgba(34,197,94,0.25);
+  --phase:#f97316;
+  --bebas:'Bebas Neue','Arial Narrow',Arial,sans-serif;
+  --cond:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --mono:'IBM Plex Mono','Courier New',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt)}
+body{font-family:var(--mono);-webkit-font-smoothing:antialiased}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.scrl{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scrl::-webkit-scrollbar{display:none}
+input{-webkit-appearance:none;appearance:none;font-family:var(--mono);outline:none}
+input[type=date]{color-scheme:dark}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+button{cursor:pointer;font-family:var(--mono);-webkit-tap-highlight-color:transparent}
+img{display:block}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:rgba(7,7,7,0.92);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  padding:10px 18px;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;
+}
+.topbar-left .phase-label{font-family:var(--bebas);font-size:22px;color:var(--txt);letter-spacing:1px;line-height:1}
+.topbar-left .phase-sub{font-size:9px;letter-spacing:2.5px;color:var(--txt3);margin-top:1px}
+.topbar-reset{background:none;border:1px solid var(--bg4);border-radius:6px;padding:5px 10px;color:var(--txt4);font-size:9px;letter-spacing:1.5px}
+
+/* ── BOTTOM NAV ── */
+.nav{
+  background:rgba(7,7,7,0.95);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  flex-shrink:0;
+  padding-bottom:env(safe-area-inset-bottom,4px);
+}
+.nav-btn{
+  background:none;border:none;padding:10px 4px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:opacity 0.15s;
+}
+.nav-btn:active{opacity:0.5}
+.nav-icon{font-size:19px;line-height:1}
+.nav-lbl{font-size:8px;letter-spacing:1.5px;transition:color 0.2s}
+.nav-dot{width:0;height:2px;border-radius:1px;background:var(--phase);transition:width 0.25s cubic-bezier(.34,1.56,.64,1)}
+.nav-btn.active .nav-dot{width:20px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px}
+.card-inset{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+
+/* ── HERO CARD ── */
+.hero{border-radius:16px;padding:18px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.06);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:var(--phase);opacity:0.06;pointer-events:none}
+
+/* ── PILLS & BADGES ── */
+.pill{display:inline-flex;align-items:center;font-size:9px;font-weight:500;letter-spacing:1.5px;padding:3px 10px;border-radius:20px}
+.pill-phase{background:rgba(255,255,255,0.07);color:var(--phase);border:1px solid rgba(255,255,255,0.1)}
+.badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:3px}
+
+/* ── PROGRESS RING ── */
+.ring-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+.ring-label{position:absolute;text-align:center;font-family:var(--bebas);line-height:1}
+
+/* ── SUPERSET CARDS ── */
+.ss{
+  width:100%;text-align:left;border-radius:12px;padding:14px;margin-bottom:10px;
+  border:1px solid var(--border);background:var(--bg2);
+  transition:background 0.2s,border-color 0.2s,transform 0.1s;cursor:pointer;
+}
+.ss:active{transform:scale(0.99)}
+.ss.done{background:var(--green-bg);border-color:var(--green-border)}
+.ss-grid{display:grid;grid-template-columns:1fr 22px 1fr;gap:8px;align-items:center;margin-top:10px}
+.ss-ex{background:var(--bg3);border-radius:8px;padding:9px 11px}
+.ss-ex-num{font-size:8px;letter-spacing:1.5px;color:var(--txt3);margin-bottom:3px}
+.ss-ex-name{font-size:12px;font-weight:500;color:var(--txt);line-height:1.3}
+.ss-arrow{text-align:center;font-size:16px;font-weight:900;color:var(--phase)}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-card{border-radius:12px;padding:13px 10px;text-align:center;background:var(--bg2);border:1px solid var(--border)}
+.stat-num{font-family:var(--bebas);font-size:32px;line-height:1;letter-spacing:1px}
+.stat-lbl{font-size:8px;letter-spacing:2px;color:var(--txt3);margin-top:2px}
+.stat-sub{font-size:9px;color:var(--txt3);margin-top:1px}
+
+/* ── PROGRESS BAR ── */
+.pbar-wrap{background:rgba(255,255,255,0.05);border-radius:4px;height:5px;overflow:hidden}
+.pbar{height:100%;border-radius:4px;transition:width 0.6s cubic-bezier(.4,0,.2,1)}
+
+/* ── INPUTS ── */
+.inp{
+  width:100%;background:var(--bg3);border:1px solid var(--bg4);
+  border-radius:10px;padding:13px 14px;color:var(--txt);
+  font-size:15px;font-family:var(--mono);
+  transition:border-color 0.2s;
+}
+.inp:focus{border-color:var(--phase)}
+
+/* ── BUTTONS ── */
+.btn-main{
+  width:100%;padding:15px;border:none;border-radius:12px;
+  font-family:var(--cond);font-weight:900;font-size:20px;letter-spacing:1px;
+  cursor:pointer;transition:opacity 0.15s,transform 0.1s;
+}
+.btn-main:active{transform:scale(0.98);opacity:0.9}
+.btn-ghost{border-radius:10px;padding:13px;border:1px solid var(--bg4);background:var(--bg3);color:var(--txt3);font-family:var(--cond);font-weight:900;font-size:18px;letter-spacing:1px;width:100%;cursor:pointer;transition:border-color 0.2s}
+
+/* ── PLAN DAY SCROLL ── */
+.day-scroll{display:flex;gap:6px;overflow-x:auto;padding:0 18px 12px;scrollbar-width:none}
+.day-scroll::-webkit-scrollbar{display:none}
+.day-pill{flex:0 0 auto;padding:7px 14px;border-radius:20px;border:1px solid var(--bg4);background:var(--bg2);cursor:pointer;white-space:nowrap;font-size:11px;letter-spacing:1px;color:var(--txt3);transition:all 0.15s;font-family:var(--mono)}
+.day-pill.active{border-color:var(--phase);color:var(--phase);background:var(--bg3)}
+
+/* ── PHASE TABS ── */
+.phase-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px;margin-bottom:14px}
+.ptab{border-radius:10px;padding:10px 8px;border:1px solid var(--bg4);background:var(--bg2);cursor:pointer;text-align:center;transition:all 0.2s}
+.ptab.active{border-color:var(--phase)}
+.ptab-num{font-family:var(--bebas);font-size:11px;letter-spacing:1px;color:var(--txt3)}
+.ptab.active .ptab-num{color:var(--phase)}
+.ptab-name{font-size:10px;color:var(--txt4);margin-top:1px;letter-spacing:.5px}
+.ptab.active .ptab-name{color:var(--txt2)}
+
+/* ── CHART ── */
+.chart-wrap{margin-top:8px}
+
+/* ── HISTORY ── */
+.hist-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.hist-row:last-child{border-bottom:none}
+
+/* ── SETUP ── */
+.setup-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:28px 22px;gap:20px;text-align:center}
+
+/* ── NUTRITION ── */
+.macro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.macro-card{background:var(--bg2);border-radius:12px;padding:12px 8px;text-align:center;border:1px solid var(--border)}
+.prot-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.prot-item{background:var(--bg3);border-radius:7px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
+
+/* ── FILE UPLOAD LABEL ── */
+.upload-label{
+  display:block;padding:13px;border-radius:10px;
+  border:1px dashed;background:var(--bg3);
+  text-align:center;cursor:pointer;
+  font-size:11px;letter-spacing:1.5px;
+  transition:background 0.2s,border-color 0.2s;
+}
+.upload-label:hover{background:var(--bg4)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.anim{animation:fadeUp 0.22s ease both}
+.pop{animation:popIn 0.3s ease}
+
+/* ── INSTALL BANNER ── */
+.install-bar{background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+
+/* ── REST DAY ── */
+.rest-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:32px 22px;text-align:center;gap:16px}
+
+@media(prefers-reduced-motion:reduce){.anim,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+const PHASES=[
+  {id:1,title:'Foundation',    days:'Days 1–30', reps:'15–20',rest:'60–90s',color:'#f97316',bg:'rgba(249,115,22,0.08)',border:'rgba(249,115,22,0.2)'},
+  {id:2,title:'Intensification',days:'Days 31–60',reps:'12–15',rest:'45–60s',color:'#eab308',bg:'rgba(234,179,8,0.08)',border:'rgba(234,179,8,0.2)'},
+  {id:3,title:'Peak Shred',    days:'Days 61–90',reps:'10–12',rest:'30–45s',color:'#ef4444',bg:'rgba(239,68,68,0.08)',border:'rgba(239,68,68,0.2)'},
+];
+const DAY_META=[
+  {n:'Chest + Triceps',   s:'CHEST',    e:'💪'},
+  {n:'Back + Biceps',     s:'BACK',     e:'🏋️'},
+  {n:'Shoulders + Abs',   s:'SHLDRS',   e:'🎯'},
+  {n:'Legs',              s:'LEGS',     e:'🦵'},
+  {n:'Full Body',         s:'FULL',     e:'⚡'},
+  {n:'Cardio + Core',     s:'CARDIO',   e:'🔥'},
+];
+const WO={
+  1:[
+    {note:'Focus on form, not weight. Feel every contraction.',cardio:'20 min steady-state treadmill or bike',
+     ss:[{l:'A',s:'4 sets',e1:'Flat Dumbbell Press',      e2:'Tricep Pushdown (Cable)'},
+         {l:'B',s:'3 sets',e1:'Incline DB Press',          e2:'Overhead Tricep Extension'},
+         {l:'C',s:'3 sets',e1:'Dumbbell Flyes',            e2:'Diamond Push-ups'},
+         {l:'D',s:'3 sets',e1:'Cable Crossover',           e2:'Bench Dips'}]},
+    {note:'Drive elbows back on rows. Full stretch on pulldowns.',cardio:'20 min incline treadmill walk',
+     ss:[{l:'A',s:'4 sets',e1:'Lat Pulldown',              e2:'Dumbbell Bicep Curl'},
+         {l:'B',s:'3 sets',e1:'Seated Cable Row',           e2:'Hammer Curl'},
+         {l:'C',s:'3 sets',e1:'Single Arm DB Row',          e2:'Concentration Curl'},
+         {l:'D',s:'3 sets',e1:'Face Pulls',                 e2:'Reverse Curl'}]},
+    {note:'Slow eccentric on lateral raises — control the weight down.',cardio:'20 min cycling',
+     ss:[{l:'A',s:'4 sets',e1:'DB Shoulder Press',         e2:'Plank Hold 45s'},
+         {l:'B',s:'3 sets',e1:'Lateral Raise',              e2:'Crunches'},
+         {l:'C',s:'3 sets',e1:'Front Raise (plate)',        e2:'Lying Leg Raises'},
+         {l:'D',s:'3 sets',e1:'Rear Delt Fly (machine)',    e2:'Russian Twists'}]},
+    {note:'Quad + hamstring supersets = maximum calorie torch.',cardio:'20 min stairmaster or elliptical',
+     ss:[{l:'A',s:'4 sets',e1:'Leg Press',                 e2:'Lying Leg Curl'},
+         {l:'B',s:'3 sets',e1:'Goblet Squat',               e2:'Romanian Deadlift'},
+         {l:'C',s:'3 sets',e1:'Leg Extension',              e2:'Seated Leg Curl'},
+         {l:'D',s:'3 sets',e1:'Walking Lunges',             e2:'Glute Bridge'}]},
+    {note:'Full body day keeps metabolism elevated heading into the weekend.',cardio:'20 min brisk treadmill walk',
+     ss:[{l:'A',s:'4 sets',e1:'DB Goblet Squat',           e2:'Push-ups'},
+         {l:'B',s:'3 sets',e1:'DB Deadlift',                e2:'Bent-over DB Row'},
+         {l:'C',s:'3 sets',e1:'Step-ups (DB)',              e2:'DB Chest Press'},
+         {l:'D',s:'3 sets',e1:"Farmer's Walk 30m",          e2:'Tricep Dips'}]},
+    {note:'Active recovery feel — still burning. This seals the week.',cardio:'40 min steady-state (treadmill / bike / elliptical)',
+     ss:[{l:'1–4',s:'4 rounds',e1:'Plank Hold 60s',        e2:'Mountain Climbers ×30'},
+         {l:'1–4',s:'4 rounds',e1:'Bicycle Crunches ×20',  e2:'Lying Leg Raises ×15'},
+         {l:'1–4',s:'4 rounds',e1:'Ab Crunch Machine',      e2:'Side Plank 30s/side'},
+         {l:'1–4',s:'4 rounds',e1:'Dead Bug ×10 each',      e2:'Flutter Kicks 30s'}]},
+  ],
+  2:[
+    {note:'Add 5–10% more weight vs Phase 1. Shorter rest forces adaptation.',cardio:'15 min HIIT (30s sprint / 30s walk)',
+     ss:[{l:'A',s:'4 sets',e1:'Barbell Bench Press',       e2:'Close-grip Bench Press'},
+         {l:'B',s:'4 sets',e1:'Incline DB Press',           e2:'Skull Crushers (EZ bar)'},
+         {l:'C',s:'3 sets',e1:'Cable Crossover',            e2:'Tricep Pushdown (rope)'},
+         {l:'D',s:'3 sets',e1:'Dumbbell Flyes',             e2:'Bench Dips (weighted)'}]},
+    {note:'Squeeze at the top of every curl. Full ROM on lat pulldowns.',cardio:'15 min HIIT',
+     ss:[{l:'A',s:'4 sets',e1:'Pull-ups / Assisted',       e2:'Barbell Bicep Curl'},
+         {l:'B',s:'4 sets',e1:'Bent-over Barbell Row',      e2:'Incline DB Curl'},
+         {l:'C',s:'3 sets',e1:'Lat Pulldown (wide)',        e2:'Hammer Curl'},
+         {l:'D',s:'3 sets',e1:'Seated Cable Row',           e2:'Concentration Curl'}]},
+    {note:'Overhead pressing is your biggest shoulder builder. Prioritize it.',cardio:'15 min HIIT',
+     ss:[{l:'A',s:'4 sets',e1:'Barbell Overhead Press',    e2:'Hanging Leg Raise'},
+         {l:'B',s:'4 sets',e1:'Arnold Press',               e2:'Cable Crunches'},
+         {l:'C',s:'3 sets',e1:'DB Lateral Raise',           e2:'Bicycle Crunches ×20'},
+         {l:'D',s:'3 sets',e1:'Upright Row',                e2:'Plank Variations 60s'}]},
+    {note:"Squats + RDLs are your fat-burning powerhouse. Don't skip depth.",cardio:'15 min HIIT',
+     ss:[{l:'A',s:'4 sets',e1:'Barbell Back Squat',        e2:'Romanian Deadlift'},
+         {l:'B',s:'4 sets',e1:'Leg Press',                  e2:'Lying Leg Curl'},
+         {l:'C',s:'3 sets',e1:'Leg Extension',              e2:'Seated Leg Curl'},
+         {l:'D',s:'3 sets',e1:'Bulgarian Split Squat',      e2:'Good Mornings'}]},
+    {note:'Compound moves only — everything works together for max caloric burn.',cardio:'15 min HIIT',
+     ss:[{l:'A',s:'4 sets',e1:'Barbell Deadlift',          e2:'Barbell Row'},
+         {l:'B',s:'4 sets',e1:'Front Squat',                e2:'DB Shoulder Press'},
+         {l:'C',s:'3 sets',e1:'Pull-ups',                   e2:'Dips'},
+         {l:'D',s:'3 sets',e1:'Kettlebell Swing',           e2:'Goblet Squat Thruster'}]},
+    {note:'Push harder than Phase 1. Every single round counts.',cardio:'20 min HIIT + 20 min steady state',
+     ss:[{l:'1–4',s:'4 rounds',e1:'Hanging Leg Raise ×15', e2:'Ab Wheel Rollout'},
+         {l:'1–4',s:'4 rounds',e1:'Russian Twists (weighted)',e2:'Reverse Crunches'},
+         {l:'1–4',s:'4 rounds',e1:'Cable Crunch',           e2:'Plank to Downdog'},
+         {l:'1–4',s:'4 rounds',e1:'Bicycle Crunches ×25',  e2:'Hollow Body Hold 40s'}]},
+  ],
+  3:[
+    {note:'Maximum intensity. Shorter rest = greater fat burn. Push every set.',cardio:'15 min HIIT (40s on / 20s off)',
+     ss:[{l:'A',s:'5 sets',e1:'Barbell Bench Press (heavy)',e2:'Weighted Dips'},
+         {l:'B',s:'4 sets',e1:'Incline Barbell Press',      e2:'Close-grip Bench Press'},
+         {l:'C',s:'4 sets',e1:'Cable Crossover',            e2:'Skull Crushers'},
+         {l:'D',s:'3 sets',e1:'DB Flyes (stretch focus)',   e2:'Overhead Tricep Extension'}]},
+    {note:'Add a drop set on your last superset to push past the plateau.',cardio:'15 min HIIT',
+     ss:[{l:'A',s:'5 sets',e1:'Weighted Pull-ups',          e2:'Barbell Bicep Curl'},
+         {l:'B',s:'4 sets',e1:'Barbell Deadlift (moderate)',e2:'Preacher Curl'},
+         {l:'C',s:'4 sets',e1:'T-Bar Row',                  e2:'Incline DB Curl'},
+         {l:'D',s:'3 sets',e1:'Cable Pullover',             e2:'Reverse Curl'}]},
+    {note:'Boulder shoulders = visual width. Makes your waist look slimmer instantly.',cardio:'15 min HIIT',
+     ss:[{l:'A',s:'5 sets',e1:'Barbell OHP (standing)',     e2:'Hanging Knee Raises'},
+         {l:'B',s:'4 sets',e1:'DB Lateral Raise',            e2:'Dragon Flags'},
+         {l:'C',s:'4 sets',e1:'Cable Lateral Raise',        e2:'Ab Wheel Rollout'},
+         {l:'D',s:'3 sets',e1:'Rear Delt Fly (cable)',      e2:'Weighted Cable Crunch'}]},
+    {note:'Legs drive 60% of your TDEE. Never skip. Go heavy, go hard.',cardio:'15 min HIIT',
+     ss:[{l:'A',s:'5 sets',e1:'Barbell Back Squat (heavy)',e2:'Stiff-leg Deadlift'},
+         {l:'B',s:'4 sets',e1:'Hack Squat',                  e2:'Lying Leg Curl (slow eccentric)'},
+         {l:'C',s:'4 sets',e1:'Walking Lunges (DB)',         e2:'Nordic Hamstring Curl'},
+         {l:'D',s:'3 sets',e1:'Leg Extension (single leg)', e2:'Seated Leg Curl'}]},
+    {note:'Showcase day. Go heavy on the big lifts. Every major muscle fires.',cardio:'15 min HIIT',
+     ss:[{l:'A',s:'5 sets',e1:'Barbell Deadlift (heavy)',   e2:'Bench Press'},
+         {l:'B',s:'4 sets',e1:'Front Squat',                 e2:'Weighted Pull-ups'},
+         {l:'C',s:'4 sets',e1:'Barbell Row',                 e2:'Standing OHP'},
+         {l:'D',s:'3 sets',e1:'Dips (weighted)',             e2:'Chin-ups (weighted)'}]},
+    {note:'Final phase Saturdays are brutally effective. Finish strong every week.',cardio:'30 min HIIT intervals (40s on / 20s off)',
+     ss:[{l:'1–5',s:'5 rounds',e1:'Dragon Flags ×8',        e2:'Hollow Body Hold 45s'},
+         {l:'1–5',s:'5 rounds',e1:'Cable Crunch (weighted)',e2:'Hanging Leg Raise ×15'},
+         {l:'1–5',s:'5 rounds',e1:'Ab Wheel Rollout',       e2:'V-Ups ×15'},
+         {l:'1–5',s:'5 rounds',e1:'Side Plank + Hip Dip ×12',e2:'Bicycle Crunches ×30'}]},
+  ],
+};
+const PROTEINS=[['Whey Protein Shake','24g/scoop'],['Greek Yogurt (plain)','17g/cup'],['Paneer (100g)','18g'],['Tempeh (100g)','19g'],['Firm Tofu (100g)','17g'],['Lentils (cooked)','18g/cup'],['Chickpeas (cooked)','15g/cup'],['Edamame','18g/cup'],['Cottage Cheese','11g/100g'],['Quinoa (cooked)','8g/cup']];
+const MEALS=[{t:'7:00 AM',m:'Breakfast',d:'Oats 80g + whey shake + banana + black coffee'},{t:'10:30 AM',m:'Pre-Workout Snack',d:'Greek yogurt 150g + mixed nuts 30g + apple'},{t:'12:30 PM',m:'Post-Workout Lunch',d:'Brown rice + paneer stir-fry + salad + olive oil dressing'},{t:'4:00 PM',m:'Afternoon Snack',d:'Almonds 30g + tofu scramble'},{t:'7:30 PM',m:'Dinner',d:'Lentil dal + roti or quinoa + steamed vegetables'}];
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+const S={
+  tab:'today',startDate:null,completedDays:{},measurements:[],
+  planPhase:1,planDay:0,setupDate:new Date().toISOString().split('T')[0],
+  customPlan:null, // holds parsed JSON from an uploaded workout file
+};
+
+// ══════════════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════════════
+function save(){try{localStorage.setItem('t90',JSON.stringify({sd:S.startDate,cd:S.completedDays,ms:S.measurements,cp:S.customPlan}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('t90')||'{}');if(d.sd)S.startDate=d.sd;if(d.cd)S.completedDays=d.cd;if(d.ms)S.measurements=d.ms;if(d.cp)S.customPlan=d.cp}catch(e){}}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+const ts=()=>new Date().toISOString().split('T')[0];
+const jsDay=()=>new Date().getDay();
+const since=d=>Math.max(0,Math.floor((new Date()-new Date(d))/86400000));
+const pDay=()=>S.startDate?since(S.startDate)+1:1;
+const getPhase=()=>S.startDate?Math.min(3,Math.floor(since(S.startDate)/30)+1):1;
+const fDate=s=>new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function setPhaseVar(color){document.documentElement.style.setProperty('--phase',color);}
+
+// ── DATA GETTERS (merge custom plan over defaults) ──
+// Custom workout files can override any phase (1, 2, 3) independently.
+// Phases not present in the file fall back to the built-in defaults.
+function getWO(){
+  if(!S.customPlan?.workouts) return WO;
+  return {
+    1: S.customPlan.workouts['1'] || WO[1],
+    2: S.customPlan.workouts['2'] || WO[2],
+    3: S.customPlan.workouts['3'] || WO[3],
+  };
+}
+function getPHS(){
+  if(!S.customPlan?.phases) return PHASES;
+  return PHASES.map(def=>{
+    const cust=S.customPlan.phases.find(p=>p.id===def.id);
+    return cust?{...def,...cust}:def;
+  });
+}
+const pm=()=>getPHS()[getPhase()-1];
+const curWo=()=>{const jd=jsDay();return jd===0?null:getWO()[getPhase()][jd-1];};
+
+// ══════════════════════════════════════════════════════
+// SVG HELPERS
+// ══════════════════════════════════════════════════════
+function ring(pct,color,size=80){
+  const r=(size-7)/2,c=2*Math.PI*r,d=c-(pct/100)*c;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="3.5"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="3.5"
+      stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${d.toFixed(2)}"
+      stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})"/>
+  </svg>`;
+}
+
+function lineChart(data,key,color,unit){
+  const pts=data.filter(d=>d[key]!=null);
+  if(pts.length<2)return`<div style="text-align:center;color:var(--txt4);font-size:11px;padding:20px 0">Log 2+ measurements to see your trend</div>`;
+  const vals=pts.map(d=>d[key]),mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;
+  const W=300,H=100,pl=34,pr=8,pt=8,pb=22,cW=W-pl-pr,cH=H-pt-pb;
+  const co=vals.map((v,i)=>[pl+(i/(vals.length-1))*cW, pt+(1-(v-mn)/rng)*cH]);
+  const path=co.map(([x,y],i)=>`${i?'L':'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const area=path+` L${co[co.length-1][0]},${H-pb} L${co[0][0]},${H-pb} Z`;
+  const yL=[mx,(mx+mn)/2,mn].map((v,i)=>`<text x="${pl-4}" y="${(pt+i*cH/2+3.5).toFixed(1)}" text-anchor="end" fill="#444" font-size="8" font-family="IBM Plex Mono,monospace">${v.toFixed(1)}</text>`).join('');
+  const xIdxs=[0,Math.floor((pts.length-1)/2),pts.length-1];
+  const xL=xIdxs.map(i=>`<text x="${co[i][0].toFixed(1)}" y="${H-pb+14}" text-anchor="middle" fill="#444" font-size="8" font-family="IBM Plex Mono,monospace">${fDate(pts[i].date)}</text>`).join('');
+  const dots=co.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${color}" stroke="#070707" stroke-width="1.5"/>`).join('');
+  const grids=[0,.25,.5,.75,1].map(t=>`<line x1="${pl}" y1="${(pt+t*cH).toFixed(1)}" x2="${W-pr}" y2="${(pt+t*cH).toFixed(1)}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>`).join('');
+  return`<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
+    <defs><linearGradient id="lg${key}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${grids}
+    <path d="${area}" fill="url(#lg${key})"/>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${yL}${xL}
+    <text x="${pl}" y="${pt-1}" fill="#333" font-size="8" font-family="IBM Plex Mono,monospace">${unit}</text>
+  </svg></div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// WORKOUT FILE — VALIDATION & LOADING
+// ══════════════════════════════════════════════════════
+/*
+  EXPECTED JSON SCHEMA (ask Claude to generate files in this format):
+  {
+    "version": "1.0",
+    "name": "Plan Name",
+    "description": "Optional description",
+
+    // "phases" is OPTIONAL — override colour/rep/rest metadata per phase
+    "phases": [
+      { "id": 1, "title": "Foundation", "days": "Days 1–30",
+        "reps": "15–20", "rest": "60–90s",
+        "color": "#f97316",
+        "bg": "rgba(249,115,22,0.08)", "border": "rgba(249,115,22,0.2)" },
+      { "id": 2, ... },
+      { "id": 3, ... }
+    ],
+
+    // "workouts" is OPTIONAL — override individual phases (1, 2 and/or 3)
+    // Each phase is an array of exactly 6 day-objects (Mon → Sat)
+    "workouts": {
+      "1": [
+        {
+          "note": "Coach tip shown on the card",
+          "cardio": "Cardio finisher description",
+          "ss": [
+            { "l": "A", "s": "4 sets", "e1": "Exercise 1 name", "e2": "Exercise 2 name" },
+            { "l": "B", "s": "3 sets", "e1": "Exercise 3 name", "e2": "Exercise 4 name" },
+            { "l": "C", "s": "3 sets", "e1": "Exercise 5 name", "e2": "Exercise 6 name" },
+            { "l": "D", "s": "3 sets", "e1": "Exercise 7 name", "e2": "Exercise 8 name" }
+          ]
+        },
+        ... 5 more day objects (Tue–Sat)
+      ],
+      "2": [ ... 6 day objects ... ],
+      "3": [ ... 6 day objects ... ]
+    }
+  }
+  Notes:
+  - You may include only "phases", only "workouts", or both.
+  - Inside "workouts" you may include only the phases you want to override (e.g. only "1").
+  - Each omitted phase falls back to the built-in default automatically.
+*/
+function validatePlan(d){
+  if(!d||typeof d!=='object') return 'File is not a valid JSON object.';
+  if(!d.workouts&&!d.phases)  return 'File must contain at least a "workouts" or "phases" key.';
+  if(d.workouts){
+    for(const ph of['1','2','3']){
+      if(!d.workouts[ph]) continue;
+      if(!Array.isArray(d.workouts[ph])) return `workouts["${ph}"] must be an array.`;
+      if(d.workouts[ph].length!==6)      return `workouts["${ph}"] must have exactly 6 entries (Mon–Sat). Found ${d.workouts[ph].length}.`;
+      for(let i=0;i<d.workouts[ph].length;i++){
+        const day=d.workouts[ph][i];
+        if(!day.ss||!Array.isArray(day.ss)||day.ss.length===0)
+          return `workouts["${ph}"][${i}] must have a non-empty "ss" (supersets) array.`;
+        for(const ss of day.ss){
+          if(!ss.e1||!ss.e2) return `Every superset needs "e1" and "e2" (exercise names). Check workouts["${ph}"][${i}].`;
+        }
+      }
+    }
+  }
+  return null; // valid
+}
+
+function handleFileUpload(file){
+  if(!file) return;
+  if(!file.name.endsWith('.json')&&file.type!=='application/json'){
+    alert('Please upload a .json file.'); return;
+  }
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      const err=validatePlan(data);
+      if(err){alert('⚠️ Invalid workout file:\n\n'+err+'\n\nAsk Claude to generate a correctly formatted file.');return;}
+      S.customPlan=data;
+      S.planPhase=1;S.planDay=0;
+      save();render();
+      // brief success toast
+      const toast=document.createElement('div');
+      toast.textContent='✅ '+(data.name||'Custom plan')+' loaded!';
+      Object.assign(toast.style,{position:'fixed',bottom:'90px',left:'50%',transform:'translateX(-50%)',
+        background:'#22c55e',color:'#000',padding:'10px 18px',borderRadius:'20px',
+        fontFamily:'IBM Plex Mono,monospace',fontSize:'12px',fontWeight:'600',
+        zIndex:'9999',whiteSpace:'nowrap',boxShadow:'0 4px 20px rgba(0,0,0,0.5)'});
+      document.body.appendChild(toast);
+      setTimeout(()=>toast.remove(),2800);
+    }catch(e){alert('Failed to parse the file. Make sure it is valid JSON.');}
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER: SETUP
+// ══════════════════════════════════════════════════════
+function rSetup(){
+  const ds=since(S.setupDate),ph=Math.min(3,Math.floor(ds/30)+1);
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  return`<div class="setup-wrap anim">
+    <div style="font-size:64px;line-height:1">🔥</div>
+    <div>
+      <div style="font-family:var(--bebas);font-size:42px;color:var(--txt);letter-spacing:2px;line-height:1">
+        LET'S START YOUR
+      </div>
+      <div style="font-family:var(--bebas);font-size:48px;color:var(--phase);letter-spacing:2px;line-height:1">
+        TRANSFORMATION
+      </div>
+      <div style="color:var(--txt3);font-size:12px;margin-top:10px;line-height:1.7">
+        Enter your start date and we'll automatically calculate<br>which phase and workout you should be on today.
+      </div>
+    </div>
+    <div style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+      <div style="color:var(--txt3);font-size:9px;letter-spacing:2.5px;margin-bottom:8px">START DATE</div>
+      <input id="sdI" type="date" class="inp" value="${S.setupDate}" max="${ts()}"/>
+      <div id="sdHint" style="color:var(--txt3);font-size:10px;margin-top:8px;letter-spacing:.5px">
+        Programme Day ${ds+1} of 90 · Phase ${ph} — ${PHASES[ph-1].title}
+      </div>
+    </div>
+    <button data-a="setup" class="btn-main" style="background:var(--phase);color:#000">
+      BEGIN PROGRAMME →
+    </button>
+    ${!standalone?`<div class="install-bar">
+      <div style="font-size:22px">📲</div>
+      <div>
+        <div style="color:var(--phase);font-size:10px;letter-spacing:1.5px;margin-bottom:3px">INSTALL AS APP</div>
+        <div style="color:var(--txt3);font-size:11px;line-height:1.6">
+          In Chrome: tap <b style="color:var(--txt2)">⋮ menu → Add to Home Screen</b><br>
+          On Safari: tap <b style="color:var(--txt2)">Share → Add to Home Screen</b>
+        </div>
+      </div>
+    </div>`:''}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER: TODAY
+// ══════════════════════════════════════════════════════
+function rToday(){
+  const jd=jsDay();
+  if(jd===0)return`<div class="rest-wrap anim">
+    <div style="font-size:64px">☀️</div>
+    <div style="font-family:var(--bebas);font-size:36px;color:var(--txt);letter-spacing:2px">SUNDAY — REST DAY</div>
+    <div style="color:var(--txt3);font-size:12px;line-height:1.8;max-width:280px">
+      Rest is where the transformation actually happens. Eat well, hydrate, sleep 8+ hours and come back stronger.
+    </div>
+    <div class="card" style="padding:16px;width:100%;text-align:left">
+      <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:10px">ACTIVE RECOVERY OPTIONS</div>
+      ${['Light 20-min walk outdoors','Gentle stretching or yoga','Foam roll sore muscle groups','Meal prep for the week ahead'].map(r=>`<div style="color:var(--txt3);font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)">— ${r}</div>`).join('')}
+    </div>
+  </div>`;
+
+  const di=jd-1,phase=getPhase(),p=pm(),w=getWO()[phase][di],meta=DAY_META[di];
+  const dk=ts(),sv=S.completedDays[dk]||{};
+  const chk=sv.checks||(new Array(w.ss.length).fill(false));
+  const done=sv.done||false;
+  const dc=chk.filter(Boolean).length,pct=Math.round(dc/w.ss.length*100),all=chk.every(Boolean);
+
+  const ssCards=w.ss.map((ss,i)=>`
+    <button class="ss${chk[i]?' done':''} anim" data-a="chk" data-i="${i}" style="animation-delay:${i*0.06}s">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge" style="background:${chk[i]?'#22c55e':p.color};color:#000">
+            ${chk[i]?'✓ DONE':'SS '+ss.l}
+          </span>
+          <span style="color:var(--txt4);font-size:10px;letter-spacing:.5px">${ss.s}</span>
+        </div>
+        <span style="font-size:18px">${chk[i]?'✅':'⭕'}</span>
+      </div>
+      <div class="ss-grid">
+        <div class="ss-ex">
+          <div class="ss-ex-num">EXERCISE 1</div>
+          <div class="ss-ex-name" style="color:${chk[i]?'#22c55e':'var(--txt)'}">${ss.e1}</div>
+        </div>
+        <div class="ss-arrow">⇄</div>
+        <div class="ss-ex">
+          <div class="ss-ex-num">EXERCISE 2</div>
+          <div class="ss-ex-name" style="color:${chk[i]?'#22c55e':'var(--txt)'}">${ss.e2}</div>
+        </div>
+      </div>
+    </button>`).join('');
+
+  const doneBtn=done
+    ?`<button data-a="markdone" style="width:100%;padding:15px;border-radius:12px;border:1px solid var(--green-border);background:var(--green-bg);color:var(--green);font-family:var(--cond);font-weight:900;font-size:20px;letter-spacing:1px;cursor:pointer">✅ WORKOUT COMPLETE</button>`
+    :all
+    ?`<button data-a="markdone" class="btn-main" style="background:var(--phase);color:#000">MARK AS COMPLETE →</button>`
+    :`<button data-a="markdone" class="btn-ghost">COMPLETE ${dc} / ${w.ss.length} SUPERSETS FIRST</button>`;
+
+  return`<div style="padding:16px 16px 100px">
+    <!-- HERO -->
+    <div class="hero anim" style="background:${p.bg};border-color:${p.border}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div style="flex:1;min-width:0">
+          <div style="color:var(--txt4);font-size:9px;letter-spacing:2px">
+            ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).toUpperCase()}
+          </div>
+          <div style="font-family:var(--bebas);font-size:30px;color:var(--txt);letter-spacing:1px;line-height:1.1;margin-top:3px">
+            ${meta.e} ${meta.n.toUpperCase()}
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill pill-phase">${p.reps} REPS</span>
+            <span class="pill pill-phase">${p.rest} REST</span>
+            <span class="pill pill-phase">DAY ${pDay()}</span>
+          </div>
+        </div>
+        <!-- Progress ring -->
+        <div class="ring-wrap" style="flex-shrink:0;margin-left:12px">
+          ${ring(done?100:pct, done?'#22c55e':p.color, 76)}
+          <div class="ring-label">
+            <div style="font-family:var(--bebas);font-size:22px;color:${done?'#22c55e':p.color};letter-spacing:1px">${done?'✓':pct+'%'}</div>
+          </div>
+        </div>
+      </div>
+      <!-- Phase progress bar -->
+      <div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="color:var(--txt4);font-size:9px;letter-spacing:1.5px">PHASE ${phase} · ${p.title.toUpperCase()}</span>
+          <span style="color:${p.color};font-size:9px">${p.days}</span>
+        </div>
+        <div class="pbar-wrap"><div class="pbar" style="width:${Math.min(100,Math.round(((pDay()-1)%30)/30*100))}%;background:${p.color}"></div></div>
+      </div>
+      <div style="color:var(--txt3);font-size:11px;font-style:italic">${w.note}</div>
+    </div>
+
+    <!-- SUPERSETS -->
+    <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:10px">SUPERSET PAIRS — TAP TO CHECK OFF</div>
+    ${ssCards}
+
+    <!-- CARDIO -->
+    <div class="card" style="padding:14px;margin-bottom:16px;display:flex;gap:12px;align-items:center">
+      <div style="font-size:24px;flex-shrink:0">🏃</div>
+      <div>
+        <div style="color:var(--txt4);font-size:9px;letter-spacing:2px">CARDIO FINISHER</div>
+        <div style="color:var(--txt);font-size:13px;margin-top:3px;line-height:1.4">${w.cardio}</div>
+      </div>
+    </div>
+
+    ${doneBtn}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER: PROGRESS
+// ══════════════════════════════════════════════════════
+function rProgress(){
+  const pd=pDay(),phase=getPhase(),p=pm();
+  const td=Object.values(S.completedDays).filter(v=>v.done).length;
+  const pct90=Math.min(100,Math.round(pd/90*100));
+  const ms=S.measurements;
+  const sw0=ms.find(m=>m.weight)?.weight||125;
+  const lw=[...ms].reverse().find(m=>m.weight)?.weight;
+  const sw1=ms.find(m=>m.waist)?.waist||46;
+  const lwt=[...ms].reverse().find(m=>m.waist)?.waist;
+
+  return`<div style="padding:16px 16px 100px" class="anim">
+    <!-- STATS -->
+    <div class="stats-grid">
+      ${[{l:'PROGRAM DAY',v:pd,s:'of 90',c:p.color},{l:'WORKOUTS DONE',v:td,s:'sessions',c:'#eab308'},{l:'CURRENT PHASE',v:phase,s:p.title,c:'#ef4444'}].map(x=>`
+        <div class="stat-card" style="border-color:${x.c}25">
+          <div class="stat-num" style="color:${x.c}">${x.v}</div>
+          <div class="stat-lbl">${x.l}</div>
+          <div class="stat-sub">${x.s}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- 90-DAY BAR -->
+    <div class="card" style="padding:14px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="color:var(--txt3);font-size:9px;letter-spacing:2px">90-DAY PROGRESS</span>
+        <span style="color:var(--phase);font-size:12px;font-family:var(--bebas);letter-spacing:1px">${pct90}%</span>
+      </div>
+      <div class="pbar-wrap" style="height:6px">
+        <div class="pbar" style="width:${pct90}%;background:linear-gradient(90deg,#f97316,#ef4444)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:7px">
+        ${[[1,'P1'],[30,'P2'],[60,'P3'],[90,'END']].map(([d,l])=>`<span style="color:${pd>=d?'var(--phase)':'var(--txt4)'};font-size:8px;letter-spacing:1px">${l}</span>`).join('')}
+      </div>
+    </div>
+
+    <!-- LOSSES -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:12px;padding:14px">
+        <div style="color:var(--txt4);font-size:8px;letter-spacing:2px">WEIGHT LOST</div>
+        <div style="font-family:var(--bebas);font-size:32px;color:var(--green);letter-spacing:1px;line-height:1.1;margin-top:2px">
+          ${lw?(sw0-lw).toFixed(1)+' kg':'—'}
+        </div>
+        <div style="color:var(--txt3);font-size:10px;margin-top:2px">${lw?lw+' kg now':'Log first entry'}</div>
+      </div>
+      <div style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:12px;padding:14px">
+        <div style="color:var(--txt4);font-size:8px;letter-spacing:2px">WAIST LOST</div>
+        <div style="font-family:var(--bebas);font-size:32px;color:var(--green);letter-spacing:1px;line-height:1.1;margin-top:2px">
+          ${lwt?(sw1-lwt).toFixed(1)+'"':'—'}
+        </div>
+        <div style="color:var(--txt3);font-size:10px;margin-top:2px">${lwt?lwt+'" now':'Log first entry'}</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    ${ms.filter(m=>m.weight).length>=2?`<div class="card" style="padding:16px;margin-bottom:14px">
+      <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:4px">WEIGHT TREND</div>
+      ${lineChart(ms,'weight','#f97316','kg')}
+    </div>`:''}
+    ${ms.filter(m=>m.waist).length>=2?`<div class="card" style="padding:16px;margin-bottom:14px">
+      <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:4px">WAIST TREND</div>
+      ${lineChart(ms,'waist','#eab308','"')}
+    </div>`:''}
+
+    <!-- LOG FORM -->
+    <div class="card" style="padding:16px;margin-bottom:14px">
+      <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:14px">LOG TODAY'S MEASUREMENTS</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        <div>
+          <div style="color:var(--txt4);font-size:9px;letter-spacing:1.5px;margin-bottom:7px">WEIGHT (kg)</div>
+          <input id="mW" type="number" step="0.1" placeholder="e.g. 122.5" class="inp"/>
+        </div>
+        <div>
+          <div style="color:var(--txt4);font-size:9px;letter-spacing:1.5px;margin-bottom:7px">WAIST (inches)</div>
+          <input id="mWt" type="number" step="0.1" placeholder="e.g. 44.0" class="inp"/>
+        </div>
+      </div>
+      <button data-a="log" class="btn-main" style="background:var(--phase);color:#000">LOG MEASUREMENT</button>
+    </div>
+
+    <!-- HISTORY -->
+    ${ms.length?`<div class="card" style="padding:16px">
+      <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:12px">MEASUREMENT HISTORY</div>
+      ${[...ms].reverse().slice(0,10).map((m,i,a)=>`
+        <div class="hist-row" ${i===a.length-1?'style="border:none"':''}>
+          <span style="color:var(--txt3);font-size:11px">${fDate(m.date)}</span>
+          <div style="display:flex;gap:14px">
+            ${m.weight?`<span style="color:#f97316;font-size:12px;font-family:var(--bebas);letter-spacing:1px">${m.weight} KG</span>`:''}
+            ${m.waist?`<span style="color:#eab308;font-size:12px;font-family:var(--bebas);letter-spacing:1px">${m.waist}"</span>`:''}
+          </div>
+        </div>`).join('')}
+    </div>`:''}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER: PLAN
+// ══════════════════════════════════════════════════════
+function rPlan(){
+  const wo=getWO(),phases=getPHS();
+  const ph=S.planPhase,dy=S.planDay,p=phases[ph-1],w=wo[ph][dy],meta=DAY_META[dy];
+  const cp=S.customPlan;
+
+  const planPanel=`<div style="margin:0 18px 14px">
+    <div class="card" style="padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="color:var(--txt4);font-size:9px;letter-spacing:2px">ACTIVE WORKOUT PLAN</span>
+        ${cp?`<span style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);font-size:8px;letter-spacing:1.5px;padding:2px 8px;border-radius:10px">✓ CUSTOM</span>`
+            :`<span style="color:var(--txt4);font-size:8px;letter-spacing:1px">DEFAULT</span>`}
+      </div>
+      ${cp?`
+        <div style="margin-bottom:12px">
+          <div style="color:var(--txt);font-size:15px;font-weight:500;margin-bottom:3px">${cp.name||'Custom Workout Plan'}</div>
+          ${cp.description?`<div style="color:var(--txt3);font-size:11px;line-height:1.5">${cp.description}</div>`:''}
+          ${cp.version?`<div style="color:var(--txt4);font-size:9px;letter-spacing:1px;margin-top:4px">VERSION ${cp.version}</div>`:''}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label class="upload-label" style="border-color:var(--border2);color:var(--phase)">
+            📁 REPLACE FILE
+            <input type="file" id="planFileInput" accept=".json,application/json" style="display:none"/>
+          </label>
+          <button data-a="removePlan" style="padding:11px;border-radius:10px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.06);color:#ef4444;font-size:10px;letter-spacing:1px;cursor:pointer">✕ REMOVE</button>
+        </div>`
+      :`
+        <div style="color:var(--txt3);font-size:11px;line-height:1.7;margin-bottom:12px">
+          Running the <b style="color:var(--txt2)">built-in 90-day programme</b>.<br>
+          Ask Claude to generate a personalised <b style="color:var(--phase)">.json</b> workout file,
+          then upload it here to instantly replace the plan.
+        </div>
+        <label class="upload-label" style="border-color:var(--phase);color:var(--phase)">
+          📁 UPLOAD CUSTOM WORKOUT FILE
+          <input type="file" id="planFileInput" accept=".json,application/json" style="display:none"/>
+        </label>`}
+    </div>
+  </div>`;
+
+  return`<div style="padding:16px 0 100px" class="anim">
+    ${planPanel}
+    <!-- PHASE TABS -->
+    <div class="phase-tabs">
+      ${phases.map(x=>`<button class="ptab${ph===x.id?' active':''}" data-a="pph" data-v="${x.id}" style="${ph===x.id?`background:${x.bg};border-color:${x.color}33;--phase:${x.color}`:''}">
+        <div class="ptab-num" style="${ph===x.id?`color:${x.color}`:''}">PHASE ${x.id}</div>
+        <div class="ptab-name">${x.title}</div>
+        <div style="font-size:9px;color:${ph===x.id?x.color:'var(--txt4)'};margin-top:2px;letter-spacing:.5px">${x.reps} reps</div>
+      </button>`).join('')}
+    </div>
+
+    <!-- DAY PILLS -->
+    <div class="day-scroll">
+      ${DAY_META.map((dm,i)=>`<button class="day-pill${dy===i?' active':''}" data-a="pday" data-v="${i}">${dm.e} ${dm.s}</button>`).join('')}
+    </div>
+
+    <div style="padding:0 16px">
+      <!-- WORKOUT HEADER -->
+      <div style="background:${p.bg};border:1px solid ${p.border};border-radius:14px;padding:16px;margin-bottom:12px">
+        <div style="color:var(--txt4);font-size:9px;letter-spacing:2px">${p.days} · ${p.reps} REPS · ${p.rest} REST</div>
+        <div style="font-family:var(--bebas);font-size:28px;color:var(--txt);letter-spacing:1px;margin-top:3px">${meta.e} ${meta.n.toUpperCase()}</div>
+        <div style="color:var(--txt3);font-size:11px;margin-top:6px;font-style:italic">${w.note}</div>
+      </div>
+
+      <!-- SUPERSETS (read-only) -->
+      ${w.ss.map(ss=>`<div class="card" style="padding:13px 14px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span class="badge" style="background:${p.color};color:#000">SS ${ss.l}</span>
+          <span style="color:var(--txt4);font-size:10px;letter-spacing:.5px">${ss.s}</span>
+        </div>
+        <div class="ss-grid">
+          <div class="ss-ex"><div class="ss-ex-num">EX 1</div><div class="ss-ex-name">${ss.e1}</div></div>
+          <div class="ss-arrow" style="color:${p.color}">⇄</div>
+          <div class="ss-ex"><div class="ss-ex-num">EX 2</div><div class="ss-ex-name">${ss.e2}</div></div>
+        </div>
+      </div>`).join('')}
+
+      <!-- CARDIO -->
+      <div class="card" style="padding:13px 14px;display:flex;gap:12px;align-items:center">
+        <span style="font-size:22px;flex-shrink:0">🏃</span>
+        <div>
+          <div style="color:var(--txt4);font-size:9px;letter-spacing:2px">CARDIO FINISHER</div>
+          <div style="color:var(--txt);font-size:12px;margin-top:3px;line-height:1.4">${w.cardio}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER: NUTRITION
+// ══════════════════════════════════════════════════════
+function rNutrition(){
+  const tips=[['💧','4+ litres water daily','Hydration boosts fat metabolism by up to 30%'],['⏰','Eat within 1hr of waking','Kickstarts metabolism and keeps it active all day'],['🌾','Complex carbs pre-workout only','Oats, brown rice, sweet potato, quinoa'],['🥗','Protein at every meal','Distribute 120–140g across 4–5 meals for best absorption']];
+  return`<div style="padding:16px 16px 100px" class="anim">
+    <!-- CALORIE HERO -->
+    <div style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);border-radius:16px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:#f97316;opacity:0.07"></div>
+      <div style="color:#f97316;font-size:9px;letter-spacing:2.5px;margin-bottom:4px">VEGETARIAN DAILY TARGET</div>
+      <div style="font-family:var(--bebas);font-size:52px;color:var(--txt);letter-spacing:2px;line-height:1">
+        2,200–2,400
+        <span style="font-size:24px;color:#f97316">KCAL</span>
+      </div>
+      <div style="color:var(--txt3);font-size:11px;margin-top:6px;line-height:1.6">
+        ~500–700 kcal deficit at your stats · targets 0.5–1 kg fat loss per week<br>without sacrificing muscle
+      </div>
+    </div>
+
+    <!-- MACROS -->
+    <div class="macro-grid">
+      ${[{m:'PROTEIN',a:'120–140g',c:'#ef4444',n:'Priority #1'},{m:'CARBS',a:'220–250g',c:'#f97316',n:'Complex only'},{m:'FATS',a:'65–75g',c:'#eab308',n:'Healthy sources'}].map(x=>`
+        <div class="macro-card" style="border-color:${x.c}22">
+          <div style="color:${x.c};font-size:8px;letter-spacing:2px">${x.m}</div>
+          <div style="font-family:var(--bebas);font-size:22px;color:var(--txt);letter-spacing:1px;margin-top:2px">${x.a}</div>
+          <div style="color:${x.c};font-size:9px;margin-top:2px">${x.n}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- TIPS -->
+    ${tips.map(([icon,tip,detail])=>`<div class="card" style="padding:13px 14px;display:flex;gap:12px;align-items:flex-start;margin-bottom:8px">
+      <span style="font-size:22px;flex-shrink:0">${icon}</span>
+      <div>
+        <div style="color:var(--txt);font-size:13px;font-weight:500">${tip}</div>
+        <div style="color:var(--txt3);font-size:11px;margin-top:2px;line-height:1.4">${detail}</div>
+      </div>
+    </div>`).join('')}
+
+    <!-- PROTEINS -->
+    <div class="card" style="padding:16px;margin-top:6px;margin-bottom:14px">
+      <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:12px">TOP PROTEIN SOURCES — VEGETARIAN</div>
+      <div class="prot-grid">
+        ${PROTEINS.map(([f,g])=>`<div class="prot-item">
+          <span style="color:var(--txt3);font-size:10px">${f}</span>
+          <span style="color:#f97316;font-size:11px;font-family:var(--bebas);letter-spacing:1px">${g}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- MEAL PLAN -->
+    <div class="card" style="padding:16px">
+      <div style="color:var(--txt4);font-size:9px;letter-spacing:2px;margin-bottom:14px">SAMPLE MEAL DAY (~2,300 KCAL)</div>
+      ${MEALS.map((m,i)=>`<div style="display:flex;gap:14px;padding:9px 0;border-bottom:${i<MEALS.length-1?'1px solid var(--border)':'none'}">
+        <div style="min-width:64px;color:#f97316;font-size:9px;letter-spacing:.5px;padding-top:2px">${m.t}</div>
+        <div>
+          <div style="color:var(--txt);font-size:12px;font-weight:500;margin-bottom:2px">${m.m}</div>
+          <div style="color:var(--txt3);font-size:11px;line-height:1.5">${m.d}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER: SHELL
+// ══════════════════════════════════════════════════════
+function render(){
+  const app=document.getElementById('app');
+  if(!S.startDate){app.innerHTML=rSetup();setPhaseVar('#f97316');return;}
+  const phase=getPhase(),p=pm(),pd=pDay();
+  setPhaseVar(p.color);
+  const td=Object.values(S.completedDays).filter(v=>v.done).length;
+  const tdd=S.completedDays[ts()]?.done;
+  const NAV=[{id:'today',e:'🏋️',l:'TODAY'},{id:'progress',e:'📊',l:'PROGRESS'},{id:'plan',e:'📅',l:'PLAN'},{id:'nutrition',e:'🥗',l:'NUTRITION'}];
+  const content=S.tab==='today'?rToday():S.tab==='progress'?rProgress():S.tab==='plan'?rPlan():rNutrition();
+
+  app.innerHTML=`
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="phase-label" style="color:var(--txt)">
+          <span style="color:${p.color}">PHASE ${phase}</span> · DAY ${pd}${S.customPlan?` <span style="font-size:9px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);padding:1px 7px;border-radius:8px;vertical-align:middle;letter-spacing:1px">CUSTOM</span>`:''}
+        </div>
+        <div class="phase-sub">${p.title.toUpperCase()} · ${td} WORKOUTS DONE${tdd?' · ✅ TODAY DONE':''}</div>
+      </div>
+      <button class="topbar-reset" data-a="reset">RESET</button>
+    </div>
+    <div class="scrl">${content}</div>
+    <div class="nav">
+      ${NAV.map(n=>`<button class="nav-btn${S.tab===n.id?' active':''}" data-a="tab" data-v="${n.id}">
+        <span class="nav-icon">${n.e}</span>
+        <span class="nav-lbl" style="color:${S.tab===n.id?p.color:'var(--txt4)'}">${n.l}</span>
+        <div class="nav-dot"></div>
+      </button>`).join('')}
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// EVENTS
+// ══════════════════════════════════════════════════════
+document.getElementById('app').addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');
+  if(!el)return;
+  const a=el.dataset.a,v=el.dataset.v;
+
+  if(a==='tab'){S.tab=v;render();}
+  else if(a==='setup'){
+    const d=document.getElementById('sdI')?.value||S.setupDate;
+    S.startDate=d;S.planPhase=getPhase();save();render();
+  }
+  else if(a==='chk'){
+    const i=parseInt(el.dataset.i),jd=jsDay();if(jd===0)return;
+    const dk=ts(),cur=S.completedDays[dk]||{},w=getWO()[getPhase()][jd-1];
+    const chk=[...(cur.checks||new Array(w.ss.length).fill(false))];
+    chk[i]=!chk[i];
+    S.completedDays[dk]={...cur,checks:chk};
+    save();render();
+  }
+  else if(a==='markdone'){
+    const dk=ts();
+    S.completedDays[dk]={...S.completedDays[dk],done:!(S.completedDays[dk]?.done)};
+    save();render();
+  }
+  else if(a==='log'){
+    const w=parseFloat(document.getElementById('mW')?.value);
+    const wt=parseFloat(document.getElementById('mWt')?.value);
+    if(!w&&!wt)return;
+    const entry={date:ts(),weight:w||null,waist:wt||null};
+    S.measurements=[...S.measurements.filter(m=>m.date!==entry.date),entry]
+      .sort((a,b)=>a.date.localeCompare(b.date));
+    save();render();
+  }
+  else if(a==='pph'){S.planPhase=parseInt(v);S.planDay=0;render();}
+  else if(a==='pday'){S.planDay=parseInt(v);render();}
+  else if(a==='removePlan'){
+    if(confirm('Remove custom plan and return to the built-in 90-day programme?')){
+      S.customPlan=null;save();render();
+    }
+  }
+    if(confirm('Reset all data? This cannot be undone.')){
+      S.startDate=null;S.completedDays={};S.measurements=[];save();render();
+    }
+  }
+});
+
+document.getElementById('app').addEventListener('change',e=>{
+  if(e.target.id==='sdI'){
+    S.setupDate=e.target.value;
+    const hint=document.getElementById('sdHint');
+    if(hint){
+      const ds=Math.max(0,Math.floor((new Date()-new Date(e.target.value))/86400000));
+      const ph=Math.min(3,Math.floor(ds/30)+1);
+      hint.textContent=`Programme Day ${ds+1} of 90 · Phase ${ph} — ${PHASES[ph-1].title}`;
+    }
+  }
+  if(e.target.id==='planFileInput'){
+    handleFileUpload(e.target.files[0]);
+  }
+});
+
+// ══════════════════════════════════════════════════════
+// SERVICE WORKER
+// ══════════════════════════════════════════════════════
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js')
+      .then(r=>console.log('SW registered',r.scope))
+      .catch(e=>console.log('SW failed',e));
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+load();
+render();
+</script>
+</body>
+</html>

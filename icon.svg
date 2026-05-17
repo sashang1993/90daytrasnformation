@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#f97316"/>
+  <text x="256" y="196" text-anchor="middle"
+        font-family="'Arial Black','Arial',sans-serif"
+        font-weight="900" font-size="148" fill="#000" letter-spacing="-4">90-DAY</text>
+  <text x="256" y="360" text-anchor="middle"
+        font-family="'Arial Black','Arial',sans-serif"
+        font-weight="900" font-size="190" fill="#000" letter-spacing="-6">T90</text>
+</svg>
